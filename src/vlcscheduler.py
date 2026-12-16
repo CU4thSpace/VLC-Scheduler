@@ -22,6 +22,48 @@ async def schedule_coro():
         await asyncio.sleep(1)
 
 
+def start_offset_for(source):
+    # Per-source start_offset wins; otherwise the global one
+    if getattr(source, 'start_offset', None) is not None:
+        return max(0, int(source.start_offset))
+    return max(0, int(config.START_OFFSET or 0))
+
+
+def safe_status(player):
+    try:
+        return player.status()
+    except Exception as e:
+        logger.debug('Could not read VLC status: %s' % e)
+        return {}
+
+
+async def wait_until_playing(player, timeout=8):
+    # VLC needs a moment after opening a file before it knows the length
+    # and before it will accept a seek. Returns the length in seconds (0 if unknown).
+    waited = 0
+    length = 0
+    while waited < timeout:
+        await asyncio.sleep(0.25)
+        waited += 0.25
+        status = safe_status(player)
+        length = status.get('length', 0) or 0
+        if status.get('state') == 'playing' and length > 0:
+            break
+    return length
+
+
+async def seek_to(player, offset):
+    # Seek, then check that it took; VLC sometimes ignores the first one
+    for attempt in range(3):
+        player.seek(offset)
+        await asyncio.sleep(0.5)
+        position = safe_status(player).get('time', 0) or 0
+        if position >= offset - 2:
+            return offset
+    logger.warning('VLC did not jump to %i s; playing from where it is.' % offset)
+    return 0
+
+
 async def player_coro(player, rebuild_events_queue, extra_items_queue, ping_urls=None):
     playlist = None
     
@@ -51,13 +93,39 @@ async def player_coro(player, rebuild_events_queue, extra_items_queue, ping_urls
                 continue
             
             play_duration = item.source.item_play_duration
+            length = 0
+            
+            is_playlist_file = item.path.lower().endswith(config.PLAYLIST_EXTENSIONS)
             
             if item.path != current_item_path:
                 # VLC occasionally chokes on playlists and keeps playing what it was playing
-                if item.path.lower().endswith(config.PLAYLIST_EXTENSIONS):
+                if is_playlist_file:
                     player.empty()
                 
                 player.add(item.path)
+            
+            # Jump to start_offset. This also runs when the same file comes up again
+            # (e.g. a folder with one video), because VLC's own repeat restarts at 0:00.
+            current_offset = 0
+            wanted_offset = start_offset_for(item.source)
+            
+            if wanted_offset > 0 and not is_playlist_file:
+                length = await wait_until_playing(player)
+                
+                if length > wanted_offset + 1:
+                    current_offset = await seek_to(player, wanted_offset)
+                elif item.path != current_item_path:
+                    logger.warning((
+                        '%s is %i s long, which is not longer than start_offset (%i s). '
+                        'Playing it from the start.'
+                    ) % (item.path, length, wanted_offset))
+            
+            if not length:
+                await asyncio.sleep(0.25)
+                length = safe_status(player).get('length', 0) or 0
+            
+            # Time left in the video after skipping the offset
+            remaining = length - current_offset if length > 0 else 0
 
             if play_duration < 0:
                 # <0 means play the first abs(play_duration) seconds.
@@ -66,22 +134,28 @@ async def player_coro(player, rebuild_events_queue, extra_items_queue, ping_urls
                 # from where it left off, then repeat at the start,
                 # for a total of .abs(play_duration) seconds.
                 # If the length can't be determined, default to abs(play_duration).
-                await asyncio.sleep(0.25)
-                actual_duration = player.status().get('length', 0)
+                actual_duration = remaining
                 if actual_duration <= 0:
                     actual_duration = config.IMAGE_PLAY_DURATION
                 play_duration = min(actual_duration, -play_duration)
 
-            if play_duration == 0:
+            elif play_duration == 0:
                 # 0 means "play until it done"
-                await asyncio.sleep(0.25)
-                play_duration = player.status().get('length', 0)
+                play_duration = remaining
                 
                 if play_duration <= 0:
                     play_duration = config.IMAGE_PLAY_DURATION
+            
+            elif current_offset > 0 and 0 < remaining < play_duration:
+                # Don't sit on a stopped video: move on when it ends
+                play_duration = remaining
 
             if item.path != current_item_path:
-                logger.info('Playing %s for %i seconds.' % (item.path, play_duration))
+                if current_offset:
+                    logger.info('Playing %s from %i s for %i seconds.' % (
+                        item.path, current_offset, play_duration))
+                else:
+                    logger.info('Playing %s for %i seconds.' % (item.path, play_duration))
                 for ping_url in ping_urls:
                     name = os.path.basename(item.path) 
                     try:
@@ -216,9 +290,9 @@ def main():
     
     if sys.platform == 'win32':
         loop = asyncio.ProactorEventLoop()
-        asyncio.set_event_loop(loop)
-    
-    loop = asyncio.get_event_loop()
+    else:
+        loop = asyncio.new_event_loop()
+    asyncio.set_event_loop(loop)
     
     try:
         loop.run_until_complete(main_coro())

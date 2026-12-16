@@ -78,6 +78,13 @@ def build_config():
         
         setattr(config, k.upper(), new_v)
     
+    # YAML gives lists; str.endswith() needs tuples. Also normalise case.
+    for k in ('MEDIA_EXTENSIONS', 'PLAYLIST_EXTENSIONS'):
+        v = getattr(config, k) or ()
+        if isinstance(v, str):
+            v = (v,)
+        setattr(config, k, tuple(str(e).lower() for e in v))
+    
     return config
 
 
@@ -128,11 +135,17 @@ def check_config():
         if not os.path.isdir(source['path']):
             raise RuntimeError('The source path is not a directory: %s.' % source['path'])
         
+        if int(source.get('start_offset', 0) or 0) < 0:
+            raise RuntimeError('<start_offset> cannot be negative: %s.' % source['path'])
+        
         if source.get('special') and source.get('play_every_minutes'):
             raise RuntimeError(
                 'Simultaneous use of <special> and <play_every_minutes> for a '
                 'single source is currently not supported.'
             )
+    
+    if int(config.START_OFFSET or 0) < 0:
+        raise RuntimeError('<start_offset> cannot be negative.')
     
     if not os.path.isfile(config.VLC.get('path', "")):
         raise RuntimeError('Invalid path to VLC: %s.' % config.VLC.get('path', None))
