@@ -1,0 +1,41 @@
+sources:
+    - path: /Users/<username>/Desktop/Videos/4K Sceneries/
+      item_play_duration: 120
+
+    - path: /Users/<username>/Desktop/Announcements/
+      item_play_duration: 60
+      special: True
+
+    - path: /Users/<username>/Desktop/Music Videos/
+      shuffle: True
+
+    - path: /Users/<username>/Desktop/Safety Instructions/
+      play_every_minutes: 30
+
+# optional
+source_mixing_function: 'zip_equally'
+
+# optional
+media_extensions: ['.mp4', '.avi', '.mov', '.mkv', '.webm', '.png', '.jpg']
+
+# optional
+media_recursive: False
+
+# optional
+playlist_extensions: ['.xspf', '.m3u']
+
+# optional
+image_play_duration: 60
+
+# optional (this fork): start each video this many seconds in.
+# Can also be set per source.
+start_offset: 0
+
+# optional
+vlc:
+    path: '/Applications/VLC.app/Contents/MacOS/VLC'
+    host: '127.0.0.1'
+    port: 8080
+    password: 'vlcremote'
+    extraintf: 'http:luaintf'
+    options: []
