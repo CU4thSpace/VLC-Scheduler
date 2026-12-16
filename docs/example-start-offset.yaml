@@ -1,0 +1,25 @@
+# Example: every video starts 15 minutes in, .mp4 files only (Windows)
+
+# Start every video this many seconds in (900 = 15 minutes). 0 = from the start.
+# A video shorter than this plays from the start instead (and a warning is logged).
+start_offset: 900
+
+# Only .mp4 files are played; everything else in the folders is ignored.
+media_extensions: ['.mp4']
+# Don't pick up .m3u / .xspf playlist files either.
+playlist_extensions: []
+
+# Look inside subfolders too (remove or set to false if you don't want that).
+media_recursive: true
+
+vlc:
+    path: 'C:\Program Files\VideoLAN\VLC\vlc.exe'
+
+sources:
+    - path: 'C:\Users\<username>\Videos\Screen'
+      # Seconds each video plays (from the offset point). 300 = 5 minutes.
+      # If a video has less time left than this, it moves on when the video ends.
+      item_play_duration: 300
+
+      # Optional: override the global offset for just this folder
+      # start_offset: 600

@@ -27,6 +27,10 @@ playlist_extensions: ['.xspf', '.m3u']
 # optional
 image_play_duration: 60
 
+# optional (this fork): start each video this many seconds in.
+# Can also be set per source.
+start_offset: 0
+
 # optional
 vlc:
     path: '/Applications/VLC.app/Contents/MacOS/VLC'
