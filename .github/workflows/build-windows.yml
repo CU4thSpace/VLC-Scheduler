@@ -1,0 +1,47 @@
+# Builds vlcscheduler.exe on GitHub's Windows machines.
+# Runs on every push to master, or by hand: Actions tab -> Build Windows exe -> Run workflow.
+name: Build Windows exe
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v5
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.pip
+
+      - name: Build vlcscheduler.exe
+        run: pyinstaller --onefile --noconfirm --icon=res\win\Icon.ico --paths src src\vlcscheduler.py
+
+      - name: Add example config and license
+        run: |
+          Copy-Item docs\example-start-offset.yaml dist\vlcscheduler.yaml
+          Copy-Item LICENSE dist\LICENSE.txt
+          Get-ChildItem dist
+
+      - name: Upload the build
+        uses: actions/upload-artifact@v4
+        with:
+          name: vlcscheduler-windows
+          path: |
+            dist/vlcscheduler.exe
+            dist/vlcscheduler.yaml
+            dist/LICENSE.txt
+          if-no-files-found: error
