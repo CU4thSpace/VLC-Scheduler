@@ -22,7 +22,7 @@ else:
 
 SOURCES = []
 
-FILENAME_WITH_A_DATE_PATTERN = '^(\d\d)-(\d\d)-(\d\d\d\d).*'
+FILENAME_WITH_A_DATE_PATTERN = r'^(\d\d)-(\d\d)-(\d\d\d\d).*'
 
 # All extensions should be lowercase and prepended with a dot
 MEDIA_EXTENSIONS = ('.mp4', '.avi', '.mov', '.mkv', '.webm', '.png', '.jpg')
@@ -35,5 +35,9 @@ IGNORE_PLAYING_TIME_IF_PLAYLIST_IS_EMPTY = False
 IMAGE_PLAY_DURATION = 60
 
 MEDIA_RECURSIVE = False
+
+# Seconds into each video to start playback (0 = from the beginning).
+# Can be overridden per source with start_offset.
+START_OFFSET = 0
 
 PING_URLS = []

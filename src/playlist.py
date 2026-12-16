@@ -6,7 +6,7 @@ import utils
 class Playlist:
     def __init__(self, sources=[], name='Untitled', allowed_extensions=[],
                  source_mixing_function='zip_equally', recursive=False, 
-                 filename_with_a_date_pattern='^(\d\d)-(\d\d)-(\d\d\d\d).*',
+                 filename_with_a_date_pattern=r'^(\d\d)-(\d\d)-(\d\d\d\d).*',
                  ignore_playing_time_if_empty=False):
         
         self._sources = []
@@ -35,6 +35,9 @@ class Playlist:
             recursive=bool(source.get('recursive', self._recursive)),
             item_play_duration=int(source.get('item_play_duration', 0)),
             play_every_minutes=int(source.get('play_every_minutes', 0)),
+            # None = use the global start_offset
+            start_offset=(None if source.get('start_offset') is None
+                          else int(source['start_offset'])),
             start_time=None,
             end_time=None
         )

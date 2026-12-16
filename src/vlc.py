@@ -119,6 +119,10 @@ class VLCHTTPClient:
     def enqueue(self, uri):
         return self._command('in_enqueue', {'input': self._format_uri(uri)})
     
+    def seek(self, seconds):
+        # Absolute position in whole seconds
+        return self._command('seek', {'val': int(seconds)})
+    
     def play(self, uid=None):
         if uid:
             return self._command('pl_play', {'id': uid})
