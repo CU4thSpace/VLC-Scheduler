@@ -1,4 +1,4 @@
-> **About this fork:** This is a fork of [VLC Scheduler](https://github.com/EugeneDae/VLC-Scheduler) by Eugene / Dae, used at Concordia University's 4th Space. It adds a `start_offset` setting (start each video a set number of seconds in) and updates the code to run on current Python. See [CHANGES-FORK.md](CHANGES-FORK.md). All credit for VLC Scheduler goes to its original author and contributors; the original README follows. Please report problems with this fork here, not on the original repository.
+> **About this fork:** This is a fork of [VLC Scheduler](https://github.com/EugeneDae/VLC-Scheduler) by Eugene / Dae. It adds a `start_offset` setting (start each video a set number of seconds in) and updates the code to run on current Python. See [CHANGES-FORK.md](CHANGES-FORK.md). All credit for VLC Scheduler goes to its original author and contributors; the original README follows. Please report problems with this fork here, not on the original repository.
 
 # VLC Scheduler
 
