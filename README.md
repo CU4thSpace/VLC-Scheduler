@@ -1,7 +1,6 @@
-# VLC Scheduler
+> **About this fork:** This is a fork of [VLC Scheduler](https://github.com/EugeneDae/VLC-Scheduler) by Eugene / Dae, used at Concordia University's 4th Space. It adds a `start_offset` setting (start each video a set number of seconds in) and updates the code to run on current Python. See [CHANGES-FORK.md](CHANGES-FORK.md). All credit for VLC Scheduler goes to its original author and contributors; the original README follows. Please report problems with this fork here, not on the original repository.
 
-About this fork: This is a fork of VLC Scheduler by Eugene / Dae. It adds a start_offset setting (start each video N seconds in) and updates the code for current Python. 
-All original credit goes to the original author; the original README follows below. Please report problems with this fork here, not on the original repo.
+# VLC Scheduler
 
 **[DOWNLOAD](https://github.com/EugeneDae/VLC-Scheduler/releases/latest/) / Windows & macOS / current version: 0.3.2.**
 
@@ -91,6 +90,8 @@ These parameters are set for each source individually.
 
 Example: `item_play_duration: 120` (120 seconds = 2 minutes).
 
+**`start_offset: seconds`** — *(optional, this fork)* start each video this many seconds in, instead of at 0:00. Overrides the global `start_offset` for this source. A video that isn't longer than the offset plays from the start. With `item_play_duration` set to `0`, the video plays from the offset to its end; with a positive `item_play_duration`, it plays for that long from the offset, or until the video ends, whichever is sooner. Example: `start_offset: 900` (15 minutes).
+
 **`play_every_minutes: minutes`** — *(optional)* the content will be played only after X minutes. Such content is internally referred to as “ads”. If there is no content other than the “ads”, VLC Scheduler won’t play anything. VLC Scheduler doesn’t “pause” the currently playing media file to play “ads” — instead it waits for the media file to complete. The use of this parameter in conjunction with `special: true` is not supported. Example: `play_every_minutes: 30`.
 
 #### General configuration
@@ -100,6 +101,8 @@ These parameters are set globally.
 **`source_mixing_function: "function_name"`** — *(optional)* If you don’t want VLC Scheduler to ensure equal occurrence of the sources in the playlist, change this to `chain`. Default value: `zip_equally`.
 
 **`media_extensions: [...]`** — *(optional)* a list of filename extensions that defines the kinds of **media files** that VLC Scheduler should be looking for when scanning the directories listed in `sources`. Note that each filename extension should be prepended with a dot and written in lowercase. Note that VLC Scheduler does not understand that `.jpeg` and `.jpg` belong to the same file format. Example: `media_extensions: ['.mp4', '.avi', '.jpeg', '.jpg']`. For the default list of extensions see [defaults.py](/src/defaults.py).
+
+**`start_offset: seconds`** — *(optional, this fork)* default `start_offset` for all sources (see above). Default: `0`.
 
 **`media_recursive: true/false`** — *(optional)* sets the default value for recursion of all sources. Default: `false`
 
@@ -198,3 +201,5 @@ License: MIT, see [LICENSE](LICENSE).
 
 - VideoLAN organization and all of its contributors for creating VLC.
 - Sergey Karnaukhov for testing.
+
+Fork changes (`start_offset`, Python update, Windows build script): 2026, for Concordia University's 4th Space.
